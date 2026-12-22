@@ -1,0 +1,6 @@
+{
+  "name": "BiteClub",
+  "description": "Your food. Your people. Your leaderboard. A gamified food discovery platform for college students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
