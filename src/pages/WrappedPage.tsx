@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useBiteClub } from '../context/BiteClubContext';
-import { DEMO_SEED } from '../data/mockData';
 import {
   SlideCuisine,
   SlideFavoriteDish,
@@ -21,7 +20,7 @@ const SLIDE_LABELS = [
 ];
 
 export const WrappedPage: React.FC = () => {
-  const { student, showToast } = useBiteClub();
+  const { student, wrappedStats, showToast } = useBiteClub();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [copied, setCopied] = useState(false);
 
@@ -47,12 +46,12 @@ export const WrappedPage: React.FC = () => {
   const handleCopySummary = async () => {
     const text = [
       `My BiteClub Wrapped (Spring 2026 Demo) — ${student.campus}`,
-      `Food personality: ${DEMO_SEED.wrappedStats.personality.title}`,
-      `Qualifying orders: ${DEMO_SEED.wrappedStats.totalQualifyingOrders}`,
-      `Top cuisine: ${DEMO_SEED.wrappedStats.favoriteCuisine}`,
-      `Most-ordered restaurant: ${DEMO_SEED.wrappedStats.topRestaurant}`,
-      `Favorite dish: ${DEMO_SEED.wrappedStats.favoriteDish} (${DEMO_SEED.wrappedStats.favoriteDishCount}x)`,
-      `Peak ordering window: ${DEMO_SEED.wrappedStats.mostActiveTime}`,
+      `Food personality: ${wrappedStats.personality.title}`,
+      `Qualifying orders: ${wrappedStats.totalQualifyingOrders}`,
+      `Top cuisine: ${wrappedStats.favoriteCuisine}`,
+      `Most-ordered restaurant: ${wrappedStats.topRestaurant}`,
+      `Favorite dish: ${wrappedStats.favoriteDish} (${wrappedStats.favoriteDishCount}x)`,
+      `Peak ordering window: ${wrappedStats.mostActiveTime}`,
       'Your food. Your people. Your leaderboard.',
     ].join('\n');
 
@@ -109,18 +108,18 @@ export const WrappedPage: React.FC = () => {
       <div key={currentSlide} className="animate-slide-reveal">
         {currentSlide === 0 && (
           <SlideIntro
-            stats={DEMO_SEED.wrappedStats}
+            stats={wrappedStats}
             studentFirstName={student.firstName}
             campus={student.campus}
           />
         )}
-        {currentSlide === 1 && <SlideCuisine stats={DEMO_SEED.wrappedStats} />}
-        {currentSlide === 2 && <SlideTopRestaurant stats={DEMO_SEED.wrappedStats} />}
-        {currentSlide === 3 && <SlideFavoriteDish stats={DEMO_SEED.wrappedStats} />}
-        {currentSlide === 4 && <SlideOrderingTime stats={DEMO_SEED.wrappedStats} />}
+        {currentSlide === 1 && <SlideCuisine stats={wrappedStats} />}
+        {currentSlide === 2 && <SlideTopRestaurant stats={wrappedStats} />}
+        {currentSlide === 3 && <SlideFavoriteDish stats={wrappedStats} />}
+        {currentSlide === 4 && <SlideOrderingTime stats={wrappedStats} />}
         {currentSlide === 5 && (
           <SlidePersonalityAndSummary
-            stats={DEMO_SEED.wrappedStats}
+            stats={wrappedStats}
             studentName={student.name}
             campus={student.campus}
             copied={copied}

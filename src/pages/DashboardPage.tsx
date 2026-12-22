@@ -17,6 +17,7 @@ import { RestaurantModal } from '../components/restaurants/RestaurantModal';
 export const DashboardPage: React.FC = () => {
   const {
     student,
+    wrappedStats,
     personality,
     challenges,
     weeklyActivity,
@@ -63,9 +64,9 @@ export const DashboardPage: React.FC = () => {
       <div className="grid gap-6 lg:grid-cols-12 items-stretch">
         <div className="lg:col-span-7">
           <WrappedFeatureBanner
-            totalOrders={DEMO_SEED.wrappedStats.totalQualifyingOrders}
+            totalOrders={wrappedStats.totalQualifyingOrders}
             uniqueRestaurants={student.restaurantsExplored}
-            percentile={DEMO_SEED.wrappedStats.campusPercentile}
+            percentile={wrappedStats.campusPercentile}
           />
         </div>
         <div className="lg:col-span-5">

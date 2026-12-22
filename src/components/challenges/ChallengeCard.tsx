@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, Clock } from 'lucide-react';
 import { ChallengeView } from '../../types';
+import { isRepeatedClick } from '../../utils/clickGuard';
 
 interface ChallengeCardProps {
   challenge: ChallengeView;
@@ -79,7 +80,10 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
         ) : isReadyToClaim ? (
           <button
             type="button"
-            onClick={() => onClaim(challenge.id)}
+            onClick={(event) => {
+              if (isRepeatedClick(event.detail)) return;
+              onClaim(challenge.id);
+            }}
             className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#F2542D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#D9431F] whitespace-nowrap"
           >
             Claim +{challenge.rewardPoints} pts
@@ -89,7 +93,10 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
         ) : (
           <button
             type="button"
-            onClick={() => onAdvance(challenge.id)}
+            onClick={(event) => {
+              if (isRepeatedClick(event.detail)) return;
+              onAdvance(challenge.id);
+            }}
             disabled={isUpcoming}
             className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#1A1816] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2F2B27] whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
           >

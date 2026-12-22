@@ -12,6 +12,7 @@ import {
   Reward,
   RewardRedemption,
   WeeklyActivityPoint,
+  WrappedStats,
 } from '../types';
 
 export type IdFactory = () => string;
@@ -122,6 +123,37 @@ export function createInitialGamificationState(
   };
 }
 
+export function seedDemoLeaderboardLedger(
+  state: GamificationState,
+  now: Date
+): GamificationState {
+  if (state.ledger.some((entry) => entry.sourceId.startsWith('leaderboard-seed:'))) {
+    return state;
+  }
+  const scores = new Map<string, number>();
+  for (const entry of DEMO_SEED.campusLeaderboard) {
+    if (entry.studentId !== DEMO_SEED.student.id) scores.set(entry.studentId, entry.bitePoints);
+  }
+  for (const board of DEMO_SEED.restaurantLeaderboards) {
+    for (const entry of board.entries) {
+      if (entry.studentId !== DEMO_SEED.student.id && !scores.has(entry.studentId)) {
+        scores.set(entry.studentId, entry.bitePoints);
+      }
+    }
+  }
+  const scoreWeek = weekKey(now);
+  const seedEntries: PointLedgerEntry[] = Array.from(scores, ([userId, amount]) => ({
+    id: `leaderboard-seed:${userId}:${scoreWeek}`,
+    userId,
+    source: 'demo-seed',
+    sourceId: `leaderboard-seed:${userId}`,
+    amount,
+    createdAt: now.toISOString(),
+    scoreWeek,
+  }));
+  return { ...state, ledger: [...state.ledger, ...seedEntries] };
+}
+
 export function deriveBalances(state: GamificationState, userId: string): GamificationBalances {
   const userEntries = state.ledger.filter((entry) => entry.userId === userId);
   const net = userEntries.reduce((sum, entry) => sum + entry.amount, 0);
@@ -133,6 +165,27 @@ export function deriveBalances(state: GamificationState, userId: string): Gamifi
     lifetimePoints: Math.max(0, lifetimePoints),
     spendablePoints: Math.max(0, net),
     pointsDebt: Math.max(0, -net),
+  };
+}
+
+export function deriveWrappedStats(state: GamificationState): WrappedStats {
+  const seededOrderIds = new Set(
+    DEMO_SEED.visitedRestaurantIds.map((restaurantId) => `seed-order-${restaurantId}`)
+  );
+  const completedOrdersForUser = state.orders.filter(
+    (order) => order.userId === DEMO_SEED.student.id && order.status === 'completed'
+  );
+  const additionalOrders = completedOrdersForUser.filter(
+    (order) =>
+      !seededOrderIds.has(order.id)
+  ).length;
+  const uniqueRestaurants = new Set(
+    completedOrdersForUser.map((order) => order.restaurantId)
+  ).size;
+  return {
+    ...DEMO_SEED.wrappedStats,
+    totalQualifyingOrders: DEMO_SEED.wrappedStats.totalQualifyingOrders + additionalOrders,
+    uniqueRestaurants: Math.max(DEMO_SEED.wrappedStats.uniqueRestaurants, 12 + uniqueRestaurants),
   };
 }
 
@@ -175,7 +228,10 @@ export function deriveWeeklyActivity(state: GamificationState, now: Date): Weekl
   });
   return days.map((day) => {
     const pointEntries = state.ledger.filter(
-      (entry) => entry.scoreWeek === start && localDayKey(new Date(entry.createdAt)) === day
+      entry =>
+        entry.userId === DEMO_SEED.student.id &&
+        entry.scoreWeek === start &&
+        localDayKey(new Date(entry.createdAt)) === day
     );
     const discoveryPoints = pointEntries
       .filter((entry) =>
@@ -732,4 +788,13 @@ export function isValidGamificationState(value: unknown): value is GamificationS
   }) &&
     state.savedRestaurantIds.every((id) => typeof id === 'string' && restaurantIds.has(id)) &&
     state.visitedRestaurantIds.every((id) => typeof id === 'string' && restaurantIds.has(id));
+}
+
+export function parseGamificationState(raw: string): GamificationState | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isValidGamificationState(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
 }

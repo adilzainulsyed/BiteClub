@@ -22,8 +22,8 @@ export const RewardsPage: React.FC = () => {
     return rewards.filter((reward) => reward.category === selectedCategory);
   }, [rewards, selectedCategory]);
 
-  const handleConfirmRedeem = (rewardId: string) => {
-    const ok = redeemReward(rewardId);
+  const handleConfirmRedeem = async (rewardId: string) => {
+    const ok = await redeemReward(rewardId);
     if (!ok) {
       setActiveReward(null);
     }

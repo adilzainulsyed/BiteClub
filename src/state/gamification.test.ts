@@ -8,12 +8,16 @@ import {
   deriveBalances,
   deriveWeeklyActivity,
   deriveWeeklyScore,
+  deriveWrappedStats,
   getChallenges,
   isValidGamificationState,
+  LeaderboardScore,
   migrateLegacyGamificationState,
+  parseGamificationState,
   rankLeaderboard,
   recordCompletedOrder,
   redeemReward,
+  seedDemoLeaderboardLedger,
   weekKey,
 } from './gamification';
 
@@ -177,6 +181,122 @@ describe('weekly leaderboard scoring', () => {
     ]));
     expect(ranked[0].studentId).toBe(entries[0].studentId);
     expect(ranked.map((entry) => entry.rank)).toEqual([1, 2]);
+  });
+});
+
+describe('time-based demo views', () => {
+  it('keeps fresh and saved challenges and leaderboards usable after 1, 7, and 30 days', () => {
+    const firstLaunch = new Date('2026-12-22T12:00:00+05:30');
+    const daysAfterLaunch = [1, 7, 30];
+
+    for (const saved of [false, true]) {
+      let state = seedDemoLeaderboardLedger(createInitialGamificationState(), firstLaunch);
+      if (saved) {
+        const restaurant = DEMO_SEED.restaurants.find(
+          (item) => !state.visitedRestaurantIds.includes(item.id)
+        )!;
+        state = recordCompletedOrder(
+          state,
+          {
+            id: 'saved-first-week-order',
+            restaurantId: restaurant.id,
+            cuisine: restaurant.cuisine,
+            completedAt: firstLaunch.toISOString(),
+          },
+          firstLaunch
+        ).state;
+      }
+
+      for (const days of daysAfterLaunch) {
+        const now = new Date(firstLaunch.getTime() + days * 24 * 60 * 60 * 1000);
+        const challenges = getChallenges(state, now);
+        const expectedPoints = saved && days === 1 ? 35 : 0;
+        const currentWeek = weekKey(now);
+        const rankEntries = (entries: typeof DEMO_SEED.campusLeaderboard) => {
+          const scores = new Map<string, LeaderboardScore>();
+          entries.forEach((entry) => scores.set(
+            entry.studentId,
+            deriveWeeklyScore(
+              state.ledger,
+              entry.studentId,
+              currentWeek
+            )
+          ));
+          return rankLeaderboard(entries, scores);
+        };
+
+        expect(challenges).toHaveLength(DEMO_SEED.challenges.length);
+        expect(challenges.every((challenge) => challenge.status !== 'expired')).toBe(true);
+        expect(rankEntries(DEMO_SEED.campusLeaderboard)).toHaveLength(
+          DEMO_SEED.campusLeaderboard.length
+        );
+        expect(rankEntries(DEMO_SEED.campusLeaderboard)
+          .find((entry) => entry.isCurrentUser)?.bitePoints).toBe(expectedPoints);
+        const expectedPeerPoints = days === 1
+          ? DEMO_SEED.campusLeaderboard.find((entry) => entry.studentId === 'stu-devika')?.bitePoints
+          : 0;
+        expect(rankEntries(DEMO_SEED.campusLeaderboard)
+          .find((entry) => entry.studentId === 'stu-devika')?.bitePoints).toBe(expectedPeerPoints);
+        for (const board of DEMO_SEED.restaurantLeaderboards) {
+          const ranked = rankEntries(board.entries);
+          expect(ranked.length).toBeGreaterThan(0);
+          expect(ranked.find((entry) => entry.isCurrentUser)?.bitePoints).toBe(expectedPoints);
+          if (ranked.some((entry) => entry.studentId === 'stu-devika')) {
+            expect(ranked.find((entry) => entry.studentId === 'stu-devika')?.bitePoints)
+              .toBe(expectedPeerPoints);
+          }
+        }
+        const campusPeer = rankEntries(DEMO_SEED.campusLeaderboard)
+          .find((entry) => entry.studentId === 'stu-devika');
+        const restaurantPeer = rankEntries(DEMO_SEED.restaurantLeaderboards[0].entries)
+          .find((entry) => entry.studentId === 'stu-devika');
+        expect(restaurantPeer?.bitePoints).toBe(campusPeer?.bitePoints);
+        expect(deriveWeeklyActivity(state, now).reduce(
+          (sum, activity) => sum + activity.discoveryPoints + activity.challengePoints,
+          0
+        )).toBe(saved && days === 1 ? 35 : 0);
+      }
+    }
+  });
+});
+
+describe('ledger-backed dashboard and Wrapped data', () => {
+  it('increments Wrapped order count for completed events and removes cancelled orders', () => {
+    const initial = createInitialGamificationState();
+    const seedTotal = DEMO_SEED.wrappedStats.totalQualifyingOrders;
+    const seededRestaurantIds = new Set<string>(DEMO_SEED.visitedRestaurantIds);
+    const restaurant = DEMO_SEED.restaurants.find(
+      (item) => !seededRestaurantIds.has(item.id)
+    )!;
+    const completed = recordCompletedOrder(
+      initial,
+      {
+        id: 'wrapped-order',
+        restaurantId: restaurant.id,
+        cuisine: restaurant.cuisine,
+      },
+      monday
+    ).state;
+    const cancelled = cancelOrder(completed, 'wrapped-order', monday).state;
+
+    expect(deriveWrappedStats(initial).totalQualifyingOrders).toBe(seedTotal);
+    expect(deriveWrappedStats(completed).totalQualifyingOrders).toBe(seedTotal + 1);
+    expect(deriveWrappedStats(cancelled).totalQualifyingOrders).toBe(seedTotal);
+    expect(deriveWrappedStats(initial).uniqueRestaurants).toBe(DEMO_SEED.wrappedStats.uniqueRestaurants);
+    expect(deriveWrappedStats(completed).uniqueRestaurants).toBe(
+      DEMO_SEED.wrappedStats.uniqueRestaurants + 1
+    );
+    expect(deriveWrappedStats(cancelled).uniqueRestaurants).toBe(
+      DEMO_SEED.wrappedStats.uniqueRestaurants
+    );
+  });
+
+  it('accepts valid persisted state and rejects corrupt or incompatible storage payloads', () => {
+    const state = createInitialGamificationState();
+
+    expect(parseGamificationState(JSON.stringify(state))).toEqual(state);
+    expect(parseGamificationState('{')).toBeNull();
+    expect(parseGamificationState(JSON.stringify({ ...state, schemaVersion: 1 }))).toBeNull();
   });
 });
 

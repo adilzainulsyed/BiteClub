@@ -3,6 +3,7 @@ import { Bookmark, Clock, MapPin, Star, X } from 'lucide-react';
 import { Restaurant } from '../../types';
 import { GAMIFICATION_CONFIG } from '../../data/gamificationConfig';
 import { FoodImage } from '../layout/FoodImage';
+import { isRepeatedClick } from '../../utils/clickGuard';
 
 interface RestaurantModalProps {
   restaurant: Restaurant | null;
@@ -134,7 +135,10 @@ export const RestaurantModal: React.FC<RestaurantModalProps> = ({
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#E6DDD0] pt-5">
             <button
               type="button"
-              onClick={() => onLogVisit(restaurant.id)}
+              onClick={(event) => {
+                if (isRepeatedClick(event.detail)) return;
+                onLogVisit(restaurant.id);
+              }}
               className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#F2542D] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#D9431F] whitespace-nowrap"
             >
               <span>Log demo order (+{GAMIFICATION_CONFIG.points.completedOrder} base pts)</span>
