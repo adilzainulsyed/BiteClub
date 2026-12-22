@@ -2,12 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useBiteClub } from '../context/BiteClubContext';
-import {
-  RECENT_ACHIEVEMENTS,
-  RESTAURANTS,
-  WEEKLY_ACTIVITY,
-  WRAPPED_STATS,
-} from '../data/mockData';
+import { DEMO_SEED } from '../data/mockData';
 import { Restaurant } from '../types';
 import {
   AchievementsList,
@@ -24,6 +19,7 @@ export const DashboardPage: React.FC = () => {
     student,
     personality,
     challenges,
+    weeklyActivity,
     savedRestaurantIds,
     visitedRestaurantIds,
     advanceChallenge,
@@ -35,8 +31,10 @@ export const DashboardPage: React.FC = () => {
 
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
 
-  const activeChallenges = challenges.filter((c) => !c.claimed).slice(0, 2);
-  const featuredRestaurants = RESTAURANTS.slice(0, 3);
+  const activeChallenges = challenges
+    .filter((challenge) => challenge.status === 'active' || challenge.status === 'completed')
+    .slice(0, 2);
+  const featuredRestaurants = DEMO_SEED.restaurants.slice(0, 3);
 
   return (
     <div className="space-y-8 lg:space-y-10">
@@ -65,9 +63,9 @@ export const DashboardPage: React.FC = () => {
       <div className="grid gap-6 lg:grid-cols-12 items-stretch">
         <div className="lg:col-span-7">
           <WrappedFeatureBanner
-            totalOrders={WRAPPED_STATS.totalQualifyingOrders}
+            totalOrders={DEMO_SEED.wrappedStats.totalQualifyingOrders}
             uniqueRestaurants={student.restaurantsExplored}
-            percentile={WRAPPED_STATS.campusPercentile}
+            percentile={DEMO_SEED.wrappedStats.campusPercentile}
           />
         </div>
         <div className="lg:col-span-5">
@@ -110,10 +108,10 @@ export const DashboardPage: React.FC = () => {
       {/* Activity Chart & Recent Achievements */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-7">
-          <WeeklyActivityChart data={WEEKLY_ACTIVITY} />
+          <WeeklyActivityChart data={weeklyActivity} />
         </div>
         <div className="lg:col-span-5">
-          <AchievementsList items={RECENT_ACHIEVEMENTS} />
+          <AchievementsList items={DEMO_SEED.achievements} />
         </div>
       </div>
 
@@ -154,7 +152,6 @@ export const DashboardPage: React.FC = () => {
       <RestaurantModal
         restaurant={selectedRestaurant}
         isSaved={selectedRestaurant ? savedRestaurantIds.includes(selectedRestaurant.id) : false}
-        isVisited={selectedRestaurant ? visitedRestaurantIds.includes(selectedRestaurant.id) : false}
         onClose={() => setSelectedRestaurant(null)}
         onToggleSave={toggleSavedRestaurant}
         onLogVisit={logRestaurantVisit}

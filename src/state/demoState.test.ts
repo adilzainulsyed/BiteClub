@@ -39,6 +39,7 @@ const reward: Reward = {
   pointsCost: 300,
   terms: 'Demo',
   expiryLabel: 'Soon',
+  expiresAt: '2030-01-01T00:00:00+05:30',
   demoCode: 'TESTCODE',
   spotsLeft: 1,
 };

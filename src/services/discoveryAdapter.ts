@@ -1,11 +1,11 @@
-import { DISCOVERY_PROVIDER_META, RESTAURANTS } from '../data/mockData';
+import { DEMO_SEED, DISCOVERY_PROVIDER_META } from '../data/mockData';
 import { DiscoveryProviderMeta, MenuItem, Restaurant } from '../types';
 
 export interface RestaurantQueryParams {
   search?: string;
   cuisine?: string;
   partnersOnly?: boolean;
-  sortBy?: 'rating' | 'bonus' | 'name';
+  sortBy?: 'rating' | 'name';
 }
 
 export interface DiscoveryResult<T> {
@@ -27,7 +27,7 @@ export const discoveryAdapter = {
     const query = (params.search ?? '').trim().toLowerCase();
     const cuisine = params.cuisine ?? 'All';
 
-    let results = RESTAURANTS.filter((restaurant) => {
+    let results = DEMO_SEED.restaurants.filter((restaurant) => {
       const matchesCuisine = cuisine === 'All' || restaurant.cuisine === cuisine;
       const matchesPartner = !params.partnersOnly || restaurant.isCampusPartner;
       const matchesQuery =
@@ -42,8 +42,6 @@ export const discoveryAdapter = {
 
     if (params.sortBy === 'rating') {
       results = [...results].sort((a, b) => b.rating - a.rating);
-    } else if (params.sortBy === 'bonus') {
-      results = [...results].sort((a, b) => b.discoveryBonusPoints - a.discoveryBonusPoints);
     } else if (params.sortBy === 'name') {
       results = [...results].sort((a, b) => a.name.localeCompare(b.name));
     }
@@ -55,7 +53,7 @@ export const discoveryAdapter = {
   },
 
   getMenuPreview(restaurantId: string): DiscoveryResult<MenuItem[]> {
-    const found = RESTAURANTS.find((item) => item.id === restaurantId);
+    const found = DEMO_SEED.restaurants.find((item) => item.id === restaurantId);
     return {
       data: found ? found.menuPreview : [],
       meta: DISCOVERY_PROVIDER_META,
@@ -63,7 +61,7 @@ export const discoveryAdapter = {
   },
 
   getAvailableCuisines(): string[] {
-    const unique = Array.from(new Set(RESTAURANTS.map((r) => r.cuisine)));
+    const unique = Array.from(new Set(DEMO_SEED.restaurants.map((r) => r.cuisine)));
     return ['All', ...unique];
   },
 };

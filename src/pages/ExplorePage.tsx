@@ -17,7 +17,7 @@ export const ExplorePage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [cuisine, setCuisine] = useState('All');
   const [partnersOnly, setPartnersOnly] = useState(false);
-  const [sortBy, setSortBy] = useState<'rating' | 'bonus' | 'name'>('rating');
+  const [sortBy, setSortBy] = useState<'rating' | 'name'>('rating');
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
 
   const cuisines = useMemo(() => discoveryAdapter.getAvailableCuisines(), []);
@@ -36,7 +36,7 @@ export const ExplorePage: React.FC = () => {
           Explore restaurants
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5A524A]">
-          Find your next favorite bowl, filter by cuisine, and log demo tasting check-ins to earn discovery BitePoints.
+          Find your next favorite bowl, filter by cuisine, and log demo orders to earn BitePoints.
         </p>
       </header>
 
@@ -77,11 +77,10 @@ export const ExplorePage: React.FC = () => {
               <select
                 id="sort-restaurants"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as 'rating' | 'bonus' | 'name')}
+                onChange={(e) => setSortBy(e.target.value as 'rating' | 'name')}
                 className="min-h-[44px] rounded-xl border border-[#E6DDD0] bg-[#FFFFFF] pl-8 pr-3 text-xs font-semibold text-[#1A1816] focus:border-[#F2542D] focus:outline-none"
               >
                 <option value="rating">Highest rated</option>
-                <option value="bonus">Most BitePoints</option>
                 <option value="name">Alphabetical</option>
               </select>
             </div>
@@ -171,7 +170,6 @@ export const ExplorePage: React.FC = () => {
       <RestaurantModal
         restaurant={selectedRestaurant}
         isSaved={selectedRestaurant ? savedRestaurantIds.includes(selectedRestaurant.id) : false}
-        isVisited={selectedRestaurant ? visitedRestaurantIds.includes(selectedRestaurant.id) : false}
         onClose={() => setSelectedRestaurant(null)}
         onToggleSave={toggleSavedRestaurant}
         onLogVisit={logRestaurantVisit}

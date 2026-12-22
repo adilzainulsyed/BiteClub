@@ -1,5 +1,6 @@
 import React from 'react';
 import { Bookmark, Check, Star } from 'lucide-react';
+import { GAMIFICATION_CONFIG } from '../../data/gamificationConfig';
 import { Restaurant } from '../../types';
 import { FoodImage } from '../layout/FoodImage';
 
@@ -86,11 +87,11 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
           {isVisited ? (
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2D7A59]">
               <Check className="h-3.5 w-3.5" />
-              Checked in (demo)
+              Ordered here (demo)
             </span>
           ) : (
             <span className="text-xs font-semibold text-[#F2542D] tabular">
-              +{restaurant.discoveryBonusPoints} discovery pts
+              +{GAMIFICATION_CONFIG.points.completedOrder} base pts/order
             </span>
           )}
 

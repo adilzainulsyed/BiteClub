@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
-import { Bookmark, Check, Clock, MapPin, Star, X } from 'lucide-react';
+import { Bookmark, Clock, MapPin, Star, X } from 'lucide-react';
 import { Restaurant } from '../../types';
+import { GAMIFICATION_CONFIG } from '../../data/gamificationConfig';
 import { FoodImage } from '../layout/FoodImage';
 
 interface RestaurantModalProps {
   restaurant: Restaurant | null;
   isSaved: boolean;
-  isVisited: boolean;
   onClose: () => void;
   onToggleSave: (restaurantId: string) => void;
   onLogVisit: (restaurantId: string) => void;
@@ -15,7 +15,6 @@ interface RestaurantModalProps {
 export const RestaurantModal: React.FC<RestaurantModalProps> = ({
   restaurant,
   isSaved,
-  isVisited,
   onClose,
   onToggleSave,
   onLogVisit,
@@ -136,21 +135,9 @@ export const RestaurantModal: React.FC<RestaurantModalProps> = ({
             <button
               type="button"
               onClick={() => onLogVisit(restaurant.id)}
-              disabled={isVisited}
-              className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-                isVisited
-                  ? 'bg-[#EAF4EF] text-[#2D7A59] cursor-default'
-                  : 'bg-[#F2542D] text-white hover:bg-[#D9431F]'
-              }`}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#F2542D] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#D9431F] whitespace-nowrap"
             >
-              {isVisited ? (
-                <>
-                  <Check className="h-4 w-4" />
-                  <span>Discovery checked in</span>
-                </>
-              ) : (
-                <span>Log tasting check-in (+{restaurant.discoveryBonusPoints} pts)</span>
-              )}
+              <span>Log demo order (+{GAMIFICATION_CONFIG.points.completedOrder} base pts)</span>
             </button>
 
             <button
@@ -164,7 +151,7 @@ export const RestaurantModal: React.FC<RestaurantModalProps> = ({
           </div>
 
           <p className="mt-3 text-[11px] leading-relaxed text-[#786F66]">
-            Demo prototype only: no live ordering, payment, or Swiggy API calls happen here. Check-ins update your local BiteClub demo balance.
+            Demo prototype only: no live ordering, payment, or Swiggy API calls happen here. Orders update your local BiteClub demo balance.
           </p>
         </div>
       </div>

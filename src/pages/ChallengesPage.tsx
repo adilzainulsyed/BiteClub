@@ -9,17 +9,35 @@ export const ChallengesPage: React.FC = () => {
   const [filter, setFilter] = useState<ChallengeFilter>('all');
 
   const counts = useMemo(() => {
-    const completed = challenges.filter((c) => c.claimed).length;
-    const active = challenges.length - completed;
+    const completed = challenges.filter(
+      (challenge) => challenge.status === 'completed' ||
+        challenge.status === 'claimed' ||
+        challenge.status === 'expired'
+    ).length;
+    const active = challenges.filter(
+      (challenge) => challenge.status === 'active' || challenge.status === 'upcoming'
+    ).length;
     const availablePoints = challenges
-      .filter((c) => !c.claimed)
+      .filter((challenge) => challenge.status !== 'claimed' && challenge.status !== 'expired')
       .reduce((sum, c) => sum + c.rewardPoints, 0);
     return { total: challenges.length, active, completed, availablePoints };
   }, [challenges]);
 
   const filtered = useMemo(() => {
-    if (filter === 'active') return challenges.filter((c) => !c.claimed);
-    if (filter === 'completed') return challenges.filter((c) => c.claimed);
+    if (filter === 'active') {
+      return challenges.filter(
+        (challenge) => challenge.status === 'active' ||
+          challenge.status === 'upcoming' ||
+          challenge.status === 'completed'
+      );
+    }
+    if (filter === 'completed') {
+      return challenges.filter(
+        (challenge) => challenge.status === 'completed' ||
+          challenge.status === 'claimed' ||
+          challenge.status === 'expired'
+      );
+    }
     return challenges;
   }, [challenges, filter]);
 
@@ -100,7 +118,7 @@ export const ChallengesPage: React.FC = () => {
         <div className="rounded-3xl border border-[#E6DDD0] bg-[#FFFFFF] p-10 text-center">
           <p className="font-display text-lg font-bold text-[#1A1816]">Nothing in this view yet</p>
           <p className="mt-1 text-sm text-[#5A524A]">
-            Switch filters or log a demo step to update your weekly goals.
+            Switch filters or record a qualifying demo order to update your weekly goals.
           </p>
         </div>
       ) : (

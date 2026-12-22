@@ -1,9 +1,9 @@
 import React from 'react';
 import { Check, Clock } from 'lucide-react';
-import { Challenge } from '../../types';
+import { ChallengeView } from '../../types';
 
 interface ChallengeCardProps {
-  challenge: Challenge;
+  challenge: ChallengeView;
   onAdvance: (challengeId: string) => void;
   onClaim: (challengeId: string) => void;
 }
@@ -14,9 +14,10 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
   onClaim,
 }) => {
   const ratio = Math.min(100, Math.round((challenge.currentProgress / challenge.targetProgress) * 100));
-  const isReadyToClaim =
-    challenge.currentProgress >= challenge.targetProgress && !challenge.claimed;
-  const isCompleted = challenge.claimed;
+  const isReadyToClaim = challenge.status === 'completed';
+  const isCompleted = challenge.status === 'claimed';
+  const isExpired = challenge.status === 'expired';
+  const isUpcoming = challenge.status === 'upcoming';
 
   return (
     <article
@@ -73,7 +74,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
         {isCompleted ? (
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2D7A59]">
             <Check className="h-3.5 w-3.5" />
-            Completed
+            Claimed
           </span>
         ) : isReadyToClaim ? (
           <button
@@ -83,13 +84,16 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
           >
             Claim +{challenge.rewardPoints} pts
           </button>
+        ) : isExpired ? (
+          <span className="text-xs font-semibold text-[#786F66]">Expired</span>
         ) : (
           <button
             type="button"
             onClick={() => onAdvance(challenge.id)}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#1A1816] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2F2B27] whitespace-nowrap"
+            disabled={isUpcoming}
+            className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#1A1816] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2F2B27] whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {challenge.stepActionLabel}
+            {isUpcoming ? 'Upcoming' : challenge.stepActionLabel}
           </button>
         )}
       </div>

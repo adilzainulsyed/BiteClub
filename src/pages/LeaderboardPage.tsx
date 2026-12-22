@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useBiteClub } from '../context/BiteClubContext';
-import { RESTAURANT_LEADERBOARDS } from '../data/mockData';
+import { DEMO_SEED } from '../data/mockData';
 import { LeaderboardEntry } from '../types';
 import { Avatar } from '../components/layout/Avatar';
 import {
@@ -12,22 +12,26 @@ import {
 type TabMode = 'campus' | 'restaurant';
 
 export const LeaderboardPage: React.FC = () => {
-  const { student, liveCampusLeaderboard } = useBiteClub();
+  const { student, liveCampusLeaderboard, rankLeaderboardEntries } = useBiteClub();
   const [activeTab, setActiveTab] = useState<TabMode>('campus');
   const [selectedRestaurantId, setSelectedRestaurantId] = useState<string>(
-    RESTAURANT_LEADERBOARDS[0].restaurantId
+    DEMO_SEED.restaurantLeaderboards[0].restaurantId
   );
   const [selectedEntry, setSelectedEntry] = useState<LeaderboardEntry | null>(null);
 
   const selectedRestaurantBoard = useMemo(
     () =>
-      RESTAURANT_LEADERBOARDS.find((b) => b.restaurantId === selectedRestaurantId) ??
-      RESTAURANT_LEADERBOARDS[0],
+      DEMO_SEED.restaurantLeaderboards.find((b) => b.restaurantId === selectedRestaurantId) ??
+      DEMO_SEED.restaurantLeaderboards[0],
     [selectedRestaurantId]
+  );
+  const rankedRestaurantEntries = useMemo(
+    () => rankLeaderboardEntries(selectedRestaurantBoard.entries),
+    [rankLeaderboardEntries, selectedRestaurantBoard.entries]
   );
 
   const currentEntries =
-    activeTab === 'campus' ? liveCampusLeaderboard : selectedRestaurantBoard.entries;
+    activeTab === 'campus' ? liveCampusLeaderboard : rankedRestaurantEntries;
 
   const myEntry = currentEntries.find((e) => e.isCurrentUser);
 
@@ -48,7 +52,7 @@ export const LeaderboardPage: React.FC = () => {
 
         {/* Tab Switcher */}
         <div
-          className="inline-flex rounded-xl bg-[#EFE8DD] p-1"
+          className="flex w-full max-w-full rounded-xl bg-[#EFE8DD] p-1 sm:inline-flex sm:w-auto"
           role="tablist"
           aria-label="Leaderboard view"
         >
@@ -60,7 +64,7 @@ export const LeaderboardPage: React.FC = () => {
               setActiveTab('campus');
               setSelectedEntry(null);
             }}
-            className={`min-h-[40px] rounded-lg px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
+            className={`min-h-[40px] flex-1 rounded-lg px-2 py-2 text-xs font-semibold transition-colors sm:flex-none sm:px-4 sm:text-sm sm:whitespace-nowrap ${
               activeTab === 'campus'
                 ? 'bg-[#FFFFFF] text-[#1A1816] shadow-xs'
                 : 'text-[#5A524A] hover:text-[#1A1816]'
@@ -76,7 +80,7 @@ export const LeaderboardPage: React.FC = () => {
               setActiveTab('restaurant');
               setSelectedEntry(null);
             }}
-            className={`min-h-[40px] rounded-lg px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
+            className={`min-h-[40px] flex-1 rounded-lg px-2 py-2 text-xs font-semibold transition-colors sm:flex-none sm:px-4 sm:text-sm sm:whitespace-nowrap ${
               activeTab === 'restaurant'
                 ? 'bg-[#FFFFFF] text-[#1A1816] shadow-xs'
                 : 'text-[#5A524A] hover:text-[#1A1816]'
@@ -91,7 +95,7 @@ export const LeaderboardPage: React.FC = () => {
       {activeTab === 'restaurant' && (
         <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap gap-2">
-            {RESTAURANT_LEADERBOARDS.map((board) => {
+            {DEMO_SEED.restaurantLeaderboards.map((board) => {
               const active = board.restaurantId === selectedRestaurantId;
               return (
                 <button
@@ -130,7 +134,7 @@ export const LeaderboardPage: React.FC = () => {
             }}
             className="min-h-[44px] rounded-xl border border-[#E6DDD0] bg-[#FFFFFF] px-3.5 py-2 text-sm font-medium text-[#1A1816] sm:w-64"
           >
-            {RESTAURANT_LEADERBOARDS.map((board) => (
+            {DEMO_SEED.restaurantLeaderboards.map((board) => (
               <option key={board.restaurantId} value={board.restaurantId}>
                 {board.restaurantName}
               </option>

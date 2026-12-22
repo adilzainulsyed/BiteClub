@@ -36,6 +36,94 @@ export interface StudentProfile {
   personalityId: FoodPersonalityId;
 }
 
+export type PointLedgerSource =
+  | 'demo-seed'
+  | 'completed-order'
+  | 'first-restaurant'
+  | 'new-cuisine'
+  | 'challenge-reward'
+  | 'reward-redemption'
+  | 'reversal';
+
+export interface PointLedgerEntry {
+  id: string;
+  userId: string;
+  source: PointLedgerSource;
+  sourceId: string;
+  amount: number;
+  createdAt: string;
+  scoreWeek: string;
+  restaurantId?: string;
+  reversesEntryId?: string;
+}
+
+export interface OrderEvent {
+  id: string;
+  userId: string;
+  restaurantId: string;
+  cuisine: string;
+  completedAt: string;
+  status: 'completed' | 'cancelled';
+  cancelledAt?: string;
+  groupMeal?: boolean;
+  reviewSubmitted?: boolean;
+}
+
+export type ChallengeRule =
+  | 'new-restaurants'
+  | 'new-cuisine'
+  | 'campus-partner-orders'
+  | 'group-meals'
+  | 'morning-orders'
+  | 'reviewed-orders';
+
+export type ChallengeStatus = 'upcoming' | 'active' | 'completed' | 'claimed' | 'expired';
+
+export interface ChallengeDefinition {
+  id: string;
+  title: string;
+  description: string;
+  category: ChallengeCategory;
+  targetProgress: number;
+  unitLabel: string;
+  stepActionLabel: string;
+  startsAt: string;
+  endsAt: string;
+  rule: ChallengeRule;
+}
+
+export interface ChallengeView extends ChallengeDefinition {
+  currentProgress: number;
+  rewardPoints: number;
+  claimed: boolean;
+  status: ChallengeStatus;
+  deadlineLabel: string;
+}
+
+export interface RewardRedemption {
+  id: string;
+  userId: string;
+  rewardId: string;
+  redeemedAt: string;
+  status: 'simulated';
+}
+
+export interface GamificationState {
+  schemaVersion: number;
+  ledger: PointLedgerEntry[];
+  orders: OrderEvent[];
+  challengeClaims: string[];
+  redemptions: RewardRedemption[];
+  savedRestaurantIds: string[];
+  visitedRestaurantIds: string[];
+}
+
+export interface GamificationBalances {
+  lifetimePoints: number;
+  spendablePoints: number;
+  pointsDebt: number;
+}
+
 export interface ScoreBreakdown {
   discovery: number;
   challenges: number;
@@ -93,7 +181,6 @@ export interface Restaurant {
   popularDishes: string[];
   isCampusPartner: boolean;
   partnerPerk: string;
-  discoveryBonusPoints: number;
   description: string;
   menuPreview: MenuItem[];
   dataSource: 'demo';
@@ -135,8 +222,10 @@ export interface Reward {
   pointsCost: number;
   terms: string;
   expiryLabel: string;
+  expiresAt: string;
   demoCode: string;
   spotsLeft: number;
+  eligibleStudentIds?: string[];
 }
 
 export interface Achievement {

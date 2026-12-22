@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { useBiteClub } from '../context/BiteClubContext';
-import { REWARDS } from '../data/mockData';
 import { Reward, RewardCategory } from '../types';
 import { RewardCard, RewardModal } from '../components/rewards/RewardCard';
 
@@ -13,15 +12,15 @@ const CATEGORIES: ('All' | RewardCategory)[] = [
 ];
 
 export const RewardsPage: React.FC = () => {
-  const { student, redeemedRewardIds, redeemReward, showToast } = useBiteClub();
+  const { student, rewards, redeemedRewardIds, redeemReward, showToast } = useBiteClub();
   const [selectedCategory, setSelectedCategory] = useState<'All' | RewardCategory>('All');
   const [activeReward, setActiveReward] = useState<Reward | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
   const filteredRewards = useMemo(() => {
-    if (selectedCategory === 'All') return REWARDS;
-    return REWARDS.filter((r) => r.category === selectedCategory);
-  }, [selectedCategory]);
+    if (selectedCategory === 'All') return rewards;
+    return rewards.filter((reward) => reward.category === selectedCategory);
+  }, [rewards, selectedCategory]);
 
   const handleConfirmRedeem = (rewardId: string) => {
     const ok = redeemReward(rewardId);
@@ -105,7 +104,7 @@ export const RewardsPage: React.FC = () => {
       </div>
 
       <p className="text-xs leading-relaxed text-[#786F66]">
-        Unlocked vouchers: <strong className="text-[#1A1816] tabular">{redeemedRewardIds.length}</strong> in this browser session. All rewards above are simulated for the BiteClub student prototype.
+        Unlocked simulated vouchers: <strong className="text-[#1A1816] tabular">{redeemedRewardIds.length}</strong> in this browser. All rewards above are simulated for the BiteClub student prototype.
       </p>
 
       <RewardModal

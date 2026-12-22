@@ -12,6 +12,7 @@ import {
   WeeklyActivityPoint,
   WrappedStats,
 } from '../types';
+import { GAMIFICATION_CONFIG } from './gamificationConfig';
 
 export const FOOD_PERSONALITIES: Record<FoodPersonalityId, FoodPersonality> = {
   explorer: {
@@ -80,7 +81,7 @@ export const CURRENT_STUDENT: StudentProfile = {
   campusRank: 4,
   previousRank: 6,
   totalCampusStudents: 412,
-  bitePoints: 1840,
+  bitePoints: GAMIFICATION_CONFIG.points.seededStartingBalance,
   streakWeeks: 5,
   cuisinesTried: 8,
   restaurantsExplored: 14,
@@ -103,7 +104,6 @@ export const RESTAURANTS: Restaurant[] = [
     popularDishes: ['Ghee Roast Masala Dosa', 'Degree Filter Coffee', 'Podi Idli Toss'],
     isCampusPartner: true,
     partnerPerk: 'Free mini kesari bath on weekday breakfast orders',
-    discoveryBonusPoints: 75,
     description:
       'Sunlit modern darshini known across hostel blocks for paper-crisp ghee roasts, fresh coconut chutney, and brass-tumbler filter coffee.',
     menuPreview: [
@@ -148,7 +148,6 @@ export const RESTAURANTS: Restaurant[] = [
     popularDishes: ['Chili Oil Garlic Ramen', 'Pan-Seared Veg Momos', 'Teriyaki Rice Bowl'],
     isCampusPartner: true,
     partnerPerk: 'Double discovery points on late-evening orders after 9 PM',
-    discoveryBonusPoints: 110,
     description:
       'Cozy late-evening noodle bar specializing in rich chili-garlic broths, crisp pan-seared dumplings, and quick study-night rice bowls.',
     menuPreview: [
@@ -193,7 +192,6 @@ export const RESTAURANTS: Restaurant[] = [
     popularDishes: ['Kacchi Dum Chicken Biryani', 'Subz Zafrani Biryani', 'Burhani Raita'],
     isCampusPartner: true,
     partnerPerk: 'Complimentary gulab jamun for groups of 3+',
-    discoveryBonusPoints: 90,
     description:
       'Small-batch dum biryanis sealed in stoneware handis with aged basmati, caramelized onions, and fragrant whole spices.',
     menuPreview: [
@@ -238,7 +236,6 @@ export const RESTAURANTS: Restaurant[] = [
     popularDishes: ['Double Smash Melt', 'Peri-Peri Fries', 'Crispy Paneer Stack'],
     isCampusPartner: true,
     partnerPerk: 'Free peri-peri seasoning upgrade with BiteClub badge',
-    discoveryBonusPoints: 85,
     description:
       'Lacy-edged smashed patties on toasted brioche buns paired with house pickles, spicy aioli, and freshly tossed peri-peri fries.',
     menuPreview: [
@@ -283,7 +280,6 @@ export const RESTAURANTS: Restaurant[] = [
     popularDishes: ['Sourdough Margherita', 'Smoked Chili Honey Pie', 'Garlic Knots'],
     isCampusPartner: false,
     partnerPerk: 'Featured discovery pick · earn extra points on first try',
-    discoveryBonusPoints: 120,
     description:
       'Neighborhood sourdough pizzeria baking 48-hour fermented dough in a blazing wood oven until leopard-spotted and airy.',
     menuPreview: [
@@ -328,7 +324,6 @@ export const RESTAURANTS: Restaurant[] = [
     popularDishes: ['Oat Milk Cold Brew', 'Sea Salt Fudge Brownie', 'Butter Croissant'],
     isCampusPartner: true,
     partnerPerk: 'Student study combo: brew + pastry saves ₹70',
-    discoveryBonusPoints: 80,
     description:
       'Quiet morning café and bakery just outside south gate serving slow-steeped iced brews, laminated croissants, and warm dark chocolate brownies.',
     menuPreview: [
@@ -721,11 +716,11 @@ export const INITIAL_CHALLENGES: Challenge[] = [
     description:
       'Break the hostel routine by logging qualifying orders at two kitchens you have never visited before.',
     category: 'Discovery',
-    currentProgress: 1,
+    currentProgress: 0,
     targetProgress: 2,
     unitLabel: 'new spots',
     deadlineLabel: 'Ends Sunday, 11:59 PM',
-    rewardPoints: 180,
+    rewardPoints: GAMIFICATION_CONFIG.challengeRewards['ch-new-spots'],
     stepActionLabel: 'Log new spot (demo)',
     claimed: false,
   },
@@ -739,7 +734,7 @@ export const INITIAL_CHALLENGES: Challenge[] = [
     targetProgress: 1,
     unitLabel: 'cuisine',
     deadlineLabel: 'Ends Sunday, 11:59 PM',
-    rewardPoints: 140,
+    rewardPoints: GAMIFICATION_CONFIG.challengeRewards['ch-new-cuisine'],
     stepActionLabel: 'Mark cuisine tried (demo)',
     claimed: false,
   },
@@ -749,11 +744,11 @@ export const INITIAL_CHALLENGES: Challenge[] = [
     description:
       'Support participating student-friendly spots around Yelahanka to unlock bonus BitePoints.',
     category: 'Campus Partner',
-    currentProgress: 2,
+    currentProgress: 0,
     targetProgress: 2,
     unitLabel: 'partner orders',
     deadlineLabel: 'Completed this week',
-    rewardPoints: 120,
+    rewardPoints: GAMIFICATION_CONFIG.challengeRewards['ch-campus-partner'],
     stepActionLabel: 'Claim BitePoints',
     claimed: false,
   },
@@ -763,11 +758,11 @@ export const INITIAL_CHALLENGES: Challenge[] = [
     description:
       'Team up with at least two classmates for a shared lunch or late-night biryani order.',
     category: 'Group',
-    currentProgress: 1,
+    currentProgress: 0,
     targetProgress: 2,
     unitLabel: 'group meals',
     deadlineLabel: 'Ends next Tuesday',
-    rewardPoints: 220,
+    rewardPoints: GAMIFICATION_CONFIG.challengeRewards['ch-group-crawl'],
     stepActionLabel: 'Log group meal (demo)',
     claimed: false,
   },
@@ -777,13 +772,13 @@ export const INITIAL_CHALLENGES: Challenge[] = [
     description:
       'Check in a weekday breakfast order before 10:00 AM between lab blocks.',
     category: 'Campus Partner',
-    currentProgress: 3,
+    currentProgress: 0,
     targetProgress: 3,
     unitLabel: 'mornings',
-    deadlineLabel: 'Completed Mar 14',
-    rewardPoints: 150,
-    stepActionLabel: 'Claimed',
-    claimed: true,
+    deadlineLabel: 'Ends Sunday, 11:59 PM',
+    rewardPoints: GAMIFICATION_CONFIG.challengeRewards['ch-breakfast-club'],
+    stepActionLabel: 'Log demo order',
+    claimed: false,
   },
   {
     id: 'ch-five-star-review',
@@ -791,13 +786,13 @@ export const INITIAL_CHALLENGES: Challenge[] = [
     description:
       'Share quick tasting notes on dishes you tried so freshers know what to order.',
     category: 'Discovery',
-    currentProgress: 2,
+    currentProgress: 0,
     targetProgress: 2,
     unitLabel: 'notes',
-    deadlineLabel: 'Completed Mar 11',
-    rewardPoints: 90,
-    stepActionLabel: 'Claimed',
-    claimed: true,
+    deadlineLabel: 'Ends Sunday, 11:59 PM',
+    rewardPoints: GAMIFICATION_CONFIG.challengeRewards['ch-five-star-review'],
+    stepActionLabel: 'Log demo order',
+    claimed: false,
   },
 ];
 
@@ -810,9 +805,10 @@ export const REWARDS: Reward[] = [
     category: 'Free Add-on',
     description:
       'Add a freshly frothed steel-tumbler filter coffee to any weekday breakfast or lunch order.',
-    pointsCost: 220,
+    pointsCost: GAMIFICATION_CONFIG.rewardCosts['rew-dosa-coffee'],
     terms: 'Simulated prototype offer · Valid on demo orders above ₹100',
-    expiryLabel: 'Expires 30 days after unlock',
+    expiryLabel: 'Expires Dec 31, 2030',
+    expiresAt: '2030-12-31T23:59:59+05:30',
     demoCode: 'BITECAFE220',
     spotsLeft: 18,
   },
@@ -824,9 +820,10 @@ export const REWARDS: Reward[] = [
     category: 'Discount',
     description:
       'Built for assignment nights — save ₹120 on any chili oil ramen or rice bowl after 8:30 PM.',
-    pointsCost: 420,
+    pointsCost: GAMIFICATION_CONFIG.rewardCosts['rew-ramen-momos'],
     terms: 'Simulated prototype offer · Not redeemable on live Swiggy orders',
-    expiryLabel: 'Expires Apr 30',
+    expiryLabel: 'Expires Apr 30, 2030',
+    expiresAt: '2030-04-30T23:59:59+05:30',
     demoCode: 'NIGHTBOWL120',
     spotsLeft: 12,
   },
@@ -838,9 +835,10 @@ export const REWARDS: Reward[] = [
     category: 'Combo Offer',
     description:
       'Free peri-peri fries basket + iced lime soda upgrade with any double smash burger.',
-    pointsCost: 350,
+    pointsCost: GAMIFICATION_CONFIG.rewardCosts['rew-burger-combo'],
     terms: 'Simulated prototype offer · One demo redemption per student',
-    expiryLabel: 'Expires Apr 25',
+    expiryLabel: 'Expires Apr 25, 2030',
+    expiresAt: '2030-04-25T23:59:59+05:30',
     demoCode: 'SMASHUP350',
     spotsLeft: 9,
   },
@@ -852,9 +850,10 @@ export const REWARDS: Reward[] = [
     category: 'Free Add-on',
     description:
       'Two warm saffron gulab jamuns tucked in with your weekend biryani handi.',
-    pointsCost: 280,
+    pointsCost: GAMIFICATION_CONFIG.rewardCosts['rew-biryani-dessert'],
     terms: 'Simulated prototype offer · Demo display only',
-    expiryLabel: 'Expires May 02',
+    expiryLabel: 'Expires May 02, 2030',
+    expiresAt: '2030-05-02T23:59:59+05:30',
     demoCode: 'HANDISWEET',
     spotsLeft: 24,
   },
@@ -866,9 +865,10 @@ export const REWARDS: Reward[] = [
     category: 'Discount',
     description:
       'Explore two sourdough halves plus garlic knots at an exclusive campus tasting rate.',
-    pointsCost: 580,
+    pointsCost: GAMIFICATION_CONFIG.rewardCosts['rew-pizza-drop'],
     terms: 'Simulated prototype offer · Valid Thu–Sun demo slots',
-    expiryLabel: 'Expires May 10',
+    expiryLabel: 'Expires May 10, 2030',
+    expiresAt: '2030-05-10T23:59:59+05:30',
     demoCode: 'BASIL20CLUB',
     spotsLeft: 6,
   },
@@ -879,9 +879,10 @@ export const REWARDS: Reward[] = [
     category: 'Exclusive',
     description:
       'Reserved seat at our monthly student tasting pop-up with three local Yelahanka chefs.',
-    pointsCost: 850,
+    pointsCost: GAMIFICATION_CONFIG.rewardCosts['rew-supper-pass'],
     terms: 'Simulated exclusive perk · Limited demo seat allocation',
-    expiryLabel: 'Next session: Apr 18',
+    expiryLabel: 'Next session: Apr 18, 2030',
+    expiresAt: '2030-04-18T23:59:59+05:30',
     demoCode: 'TABLEINVITE',
     spotsLeft: 4,
   },
@@ -965,3 +966,18 @@ export const DISCOVERY_PROVIDER_META: DiscoveryProviderMeta = {
   status: 'planned',
   note: 'Restaurant listings, menus, and tasting notes are local demo fixtures structured to swap directly onto a future Swiggy MCP adapter.',
 };
+
+export const DEMO_SEED = {
+  student: CURRENT_STUDENT,
+  restaurants: RESTAURANTS,
+  campusLeaderboard: CAMPUS_LEADERBOARD,
+  restaurantLeaderboards: RESTAURANT_LEADERBOARDS,
+  challenges: INITIAL_CHALLENGES,
+  rewards: REWARDS,
+  achievements: RECENT_ACHIEVEMENTS,
+  weeklyActivity: WEEKLY_ACTIVITY,
+  wrappedStats: WRAPPED_STATS,
+  foodPersonalities: FOOD_PERSONALITIES,
+  savedRestaurantIds: ['rest-darshini', 'rest-kobe'],
+  visitedRestaurantIds: ['rest-darshini', 'rest-biryani'],
+} as const;
