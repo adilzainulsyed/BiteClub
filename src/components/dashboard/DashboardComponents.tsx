@@ -37,6 +37,7 @@ export const StudentProfileCard: React.FC<{
                 {student.campus} · {student.year}
               </p>
               <p className="mt-0.5 text-xs text-[#786F66]">{student.program}</p>
+              <p className="mt-0.5 text-xs text-[#786F66]">{student.institution}</p>
             </div>
           </div>
           <Link

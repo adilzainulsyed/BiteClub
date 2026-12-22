@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CAMPUS_LEADERBOARD,
   CURRENT_STUDENT,
@@ -8,16 +8,16 @@ import {
   REWARDS,
 } from '../data/mockData';
 import { Challenge, FoodPersonality, LeaderboardEntry, StudentProfile } from '../types';
+import {
+  advanceChallengeState,
+  claimChallengeState,
+  createDefaultState,
+  PersistedState,
+  redeemRewardState,
+  sanitizePersistedState,
+} from '../state/demoState';
 
 const STORAGE_KEY = 'biteclub_demo_state_v1';
-
-interface PersistedState {
-  bitePoints: number;
-  challenges: Challenge[];
-  redeemedRewardIds: string[];
-  savedRestaurantIds: string[];
-  visitedRestaurantIds: string[];
-}
 
 interface ToastMessage {
   id: number;
@@ -53,28 +53,17 @@ const DEFAULT_PERSISTED: PersistedState = {
 };
 
 function loadInitialState(): PersistedState {
+  const defaults = createDefaultState(DEFAULT_PERSISTED);
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_PERSISTED;
-    const parsed = JSON.parse(raw) as Partial<PersistedState>;
-    return {
-      bitePoints:
-        typeof parsed.bitePoints === 'number' ? parsed.bitePoints : DEFAULT_PERSISTED.bitePoints,
-      challenges: Array.isArray(parsed.challenges) && parsed.challenges.length > 0
-        ? parsed.challenges
-        : DEFAULT_PERSISTED.challenges,
-      redeemedRewardIds: Array.isArray(parsed.redeemedRewardIds)
-        ? parsed.redeemedRewardIds
-        : DEFAULT_PERSISTED.redeemedRewardIds,
-      savedRestaurantIds: Array.isArray(parsed.savedRestaurantIds)
-        ? parsed.savedRestaurantIds
-        : DEFAULT_PERSISTED.savedRestaurantIds,
-      visitedRestaurantIds: Array.isArray(parsed.visitedRestaurantIds)
-        ? parsed.visitedRestaurantIds
-        : DEFAULT_PERSISTED.visitedRestaurantIds,
-    };
+    if (!raw) return defaults;
+    return sanitizePersistedState(
+      JSON.parse(raw),
+      defaults,
+      new Set(INITIAL_CHALLENGES.map((challenge) => challenge.id))
+    );
   } catch {
-    return DEFAULT_PERSISTED;
+    return defaults;
   }
 }
 
@@ -82,7 +71,13 @@ const BiteClubContext = createContext<BiteClubContextValue | null>(null);
 
 export const BiteClubProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedState>(loadInitialState);
+  const stateRef = useRef(state);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const commitState = useCallback((next: PersistedState) => {
+    stateRef.current = next;
+    setState(next);
+  }, []);
 
   useEffect(() => {
     try {
@@ -110,19 +105,12 @@ export const BiteClubProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const advanceChallenge = useCallback(
     (challengeId: string) => {
-      setState((prev) => {
-        const nextChallenges = prev.challenges.map((challenge) => {
-          if (challenge.id !== challengeId || challenge.currentProgress >= challenge.targetProgress) {
-            return challenge;
-          }
-          const updated = challenge.currentProgress + 1;
-          return { ...challenge, currentProgress: updated };
-        });
-        return { ...prev, challenges: nextChallenges };
-      });
-      const target = state.challenges.find((c) => c.id === challengeId);
+      const target = stateRef.current.challenges.find((c) => c.id === challengeId);
       if (target) {
-        const isFinishing = target.currentProgress + 1 >= target.targetProgress;
+        const next = advanceChallengeState(stateRef.current, challengeId);
+        commitState(next);
+        const updated = next.challenges.find((c) => c.id === challengeId);
+        const isFinishing = Boolean(updated && updated.currentProgress >= updated.targetProgress);
         showToast(
           isFinishing
             ? `Challenge ready to claim: ${target.title}`
@@ -131,67 +119,57 @@ export const BiteClubProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         );
       }
     },
-    [showToast, state.challenges]
+    [commitState, showToast]
   );
 
   const claimChallenge = useCallback(
     (challengeId: string) => {
-      const target = state.challenges.find((c) => c.id === challengeId);
-      if (!target || target.claimed || target.currentProgress < target.targetProgress) {
+      const target = stateRef.current.challenges.find((c) => c.id === challengeId);
+      if (!target) return;
+      const transition = claimChallengeState(stateRef.current, challengeId);
+      if (!transition.success) {
         return;
       }
-      setState((prev) => ({
-        ...prev,
-        bitePoints: prev.bitePoints + target.rewardPoints,
-        challenges: prev.challenges.map((challenge) =>
-          challenge.id === challengeId
-            ? {
-                ...challenge,
-                claimed: true,
-                deadlineLabel: 'Claimed just now',
-                stepActionLabel: 'Claimed',
-              }
-            : challenge
-        ),
-      }));
-      showToast(`+${target.rewardPoints} BitePoints added to your demo balance`, 'success');
+      commitState(transition.state);
+      showToast(`+${transition.awarded} BitePoints added to your demo balance`, 'success');
     },
-    [showToast, state.challenges]
+    [commitState, showToast]
   );
 
   const redeemReward = useCallback(
     (rewardId: string) => {
       const reward = REWARDS.find((r) => r.id === rewardId);
       if (!reward) return false;
-      if (state.redeemedRewardIds.includes(rewardId)) {
+      const transition = redeemRewardState(stateRef.current, reward);
+      if (transition.reason === 'redeemed') {
         showToast('Reward already unlocked in this demo session', 'info');
         return true;
       }
-      if (state.bitePoints < reward.pointsCost) {
-        showToast(`Need ${reward.pointsCost - state.bitePoints} more BitePoints to unlock`, 'default');
+      if (transition.reason === 'insufficient') {
+        showToast(
+          `Need ${reward.pointsCost - stateRef.current.bitePoints} more BitePoints to unlock`,
+          'default'
+        );
         return false;
       }
-      setState((prev) => ({
-        ...prev,
-        bitePoints: prev.bitePoints - reward.pointsCost,
-        redeemedRewardIds: [...prev.redeemedRewardIds, rewardId],
-      }));
+      if (!transition.success) return false;
+      commitState(transition.state);
       showToast(`Unlocked "${reward.title}" (simulated demo code)`, 'success');
       return true;
     },
-    [showToast, state.bitePoints, state.redeemedRewardIds]
+    [commitState, showToast]
   );
 
   const toggleSavedRestaurant = useCallback(
     (restaurantId: string) => {
       const restaurant = RESTAURANTS.find((r) => r.id === restaurantId);
-      const alreadySaved = state.savedRestaurantIds.includes(restaurantId);
-      setState((prev) => ({
-        ...prev,
+      const alreadySaved = stateRef.current.savedRestaurantIds.includes(restaurantId);
+      commitState({
+        ...stateRef.current,
         savedRestaurantIds: alreadySaved
-          ? prev.savedRestaurantIds.filter((id) => id !== restaurantId)
-          : [...prev.savedRestaurantIds, restaurantId],
-      }));
+          ? stateRef.current.savedRestaurantIds.filter((id) => id !== restaurantId)
+          : [...stateRef.current.savedRestaurantIds, restaurantId],
+      });
       if (restaurant) {
         showToast(
           alreadySaved
@@ -201,34 +179,34 @@ export const BiteClubProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         );
       }
     },
-    [showToast, state.savedRestaurantIds]
+    [commitState, showToast]
   );
 
   const logRestaurantVisit = useCallback(
     (restaurantId: string) => {
       const restaurant = RESTAURANTS.find((r) => r.id === restaurantId);
       if (!restaurant) return;
-      if (state.visitedRestaurantIds.includes(restaurantId)) {
+      if (stateRef.current.visitedRestaurantIds.includes(restaurantId)) {
         showToast(`Already checked in at ${restaurant.name} (demo)`, 'info');
         return;
       }
-      setState((prev) => ({
-        ...prev,
-        bitePoints: prev.bitePoints + restaurant.discoveryBonusPoints,
-        visitedRestaurantIds: [...prev.visitedRestaurantIds, restaurantId],
-      }));
+      commitState({
+        ...stateRef.current,
+        bitePoints: stateRef.current.bitePoints + restaurant.discoveryBonusPoints,
+        visitedRestaurantIds: [...stateRef.current.visitedRestaurantIds, restaurantId],
+      });
       showToast(
         `+${restaurant.discoveryBonusPoints} discovery BitePoints for trying ${restaurant.name} (demo)`,
         'success'
       );
     },
-    [showToast, state.visitedRestaurantIds]
+    [commitState, showToast]
   );
 
   const resetDemoProgress = useCallback(() => {
-    setState(DEFAULT_PERSISTED);
+    commitState(createDefaultState(DEFAULT_PERSISTED));
     showToast('Demo progress reset to default MIT Bengaluru sample data', 'info');
-  }, [showToast]);
+  }, [commitState, showToast]);
 
   const liveCampusLeaderboard = useMemo<LeaderboardEntry[]>(() => {
     const merged = CAMPUS_LEADERBOARD.map((entry) =>

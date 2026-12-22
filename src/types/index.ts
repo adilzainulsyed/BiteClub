@@ -19,6 +19,7 @@ export interface StudentProfile {
   id: string;
   name: string;
   firstName: string;
+  institution: string;
   initials: string;
   avatarTone: string;
   avatarTextColor: string;

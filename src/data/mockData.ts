@@ -68,9 +68,10 @@ export const FOOD_PERSONALITIES: Record<FoodPersonalityId, FoodPersonality> = {
 
 export const CURRENT_STUDENT: StudentProfile = {
   id: 'stu-adil',
-  name: 'Adil Rahman',
+  name: 'Adil Zainul Syed',
   firstName: 'Adil',
-  initials: 'AR',
+  institution: 'Manipal Academy of Higher Education',
+  initials: 'AZ',
   avatarTone: '#F2542D',
   avatarTextColor: '#FFFFFF',
   campus: 'MIT Bengaluru',
@@ -411,8 +412,8 @@ export const CAMPUS_LEADERBOARD: LeaderboardEntry[] = [
   {
     id: 'cl-4',
     studentId: 'stu-adil',
-    name: 'Adil Rahman',
-    initials: 'AR',
+    name: 'Adil Zainul Syed',
+    initials: 'AZ',
     avatarTone: '#F2542D',
     avatarTextColor: '#FFFFFF',
     program: 'B.Tech CSE · 3rd Yr',
@@ -517,8 +518,8 @@ export const RESTAURANT_LEADERBOARDS: RestaurantLeaderboardData[] = [
       {
         id: 'rl-d2',
         studentId: 'stu-adil',
-        name: 'Adil Rahman',
-        initials: 'AR',
+        name: 'Adil Zainul Syed',
+        initials: 'AZ',
         avatarTone: '#F2542D',
         avatarTextColor: '#FFFFFF',
         program: 'B.Tech CSE · 3rd Yr',
@@ -638,8 +639,8 @@ export const RESTAURANT_LEADERBOARDS: RestaurantLeaderboardData[] = [
       {
         id: 'rl-k4',
         studentId: 'stu-adil',
-        name: 'Adil Rahman',
-        initials: 'AR',
+        name: 'Adil Zainul Syed',
+        initials: 'AZ',
         avatarTone: '#F2542D',
         avatarTextColor: '#FFFFFF',
         program: 'B.Tech CSE · 3rd Yr',
@@ -695,8 +696,8 @@ export const RESTAURANT_LEADERBOARDS: RestaurantLeaderboardData[] = [
       {
         id: 'rl-b3',
         studentId: 'stu-adil',
-        name: 'Adil Rahman',
-        initials: 'AR',
+        name: 'Adil Zainul Syed',
+        initials: 'AZ',
         avatarTone: '#F2542D',
         avatarTextColor: '#FFFFFF',
         program: 'B.Tech CSE · 3rd Yr',
